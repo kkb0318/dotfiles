@@ -11,7 +11,7 @@
 | Aquaのlazygit・peco | 共通Nixパッケージへ追加 |
 | AquaのDeno | 不要になったため廃止。残っていたNeovimのDeno LSP設定も削除 |
 | Aquaのrhysd/dotfiles / `dotfiles link .` | `config-links.json`とPythonの設定リンク処理へ置換 |
-| Fish / Neovim / tmuxの設定リンク | 全OS共通。書き込み可能なチェックアウトへリンク |
+| Fish / Neovim / Herdrの設定リンク | 全OS共通。書き込み可能なチェックアウトへリンク |
 | Bash / Git / Lazygit / peco / Nix / Home Managerの設定リンク | 全OS共通のリンクに追加。`XDG_CONFIG_HOME`を尊重 |
 | AeroSpace / WezTerm / Ghosttyの設定リンク | Macのみ。アプリ本体はこの移行では追加しない |
 | macOSのFinder / Dock / ファイル表示設定 | `modules/platforms/darwin.nix`のHome Manager defaultsへ移行 |

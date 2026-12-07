@@ -1,6 +1,6 @@
 # Nix / Home Manager
 
-MacとWSL内の開発環境を管理する。Go・Python・Fish・tmux・Neovim本体はNix、プラグインはLazy / Fisherで管理する。
+MacとWSL内の開発環境を管理する。Fish・Herdr・Neovim本体はNix、プラグインはLazy / Fisherで管理する。
 
 ## セットアップ
 

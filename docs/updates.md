@@ -16,7 +16,7 @@ update
 ## 更新候補の選択
 
 - RenovateのNix managerで週1回、月曜午前6時前（日本時間）にflake入力・lock更新PRを作る。Nixの自動マージは無効。
-- NixはPRの内容をCI初回実行から3日（72時間）待機させ、macOS ARM / Intel・Linuxのビルド後に採用する。追加コミットで待機を再開し、期限後は毎日の処理で自動再チェックする。GitHubで `Nix CI` を必須チェックにする必要がある。[詳細と導入手順](nix-update-design.md)を参照。
+- NixはPRの内容をCI初回実行から3日（72時間）待機させ、macOS ARM・Linuxのビルド後に採用する。追加コミットで待機を再開し、期限後は毎日の処理で自動再チェックする。GitHubで `Nix CI` を必須チェックにする必要がある。[詳細と導入手順](nix-update-design.md)を参照。
 - 他のRenovate対象は `minimumReleaseAge: "7 days"`、`timestamp-required`、`internalChecksFilter: "strict"`を維持する。
 - Nixの待機は採用前の猶予であり、個々のパッケージの公開後7日や安全性は保証しない。
 - Fish / NeovimのSHAはRenovateの自動管理対象外。公開日時・差分を確認して固定ファイルを更新する。リリースがない場合は候補SHAを記録してから7日以上保留する。コミット日時だけを公開日時の根拠にしない。

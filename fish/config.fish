@@ -19,8 +19,6 @@ set -gx CPPFLAGS "-I/opt/homebrew/opt/openjdk@17/include"
 
 # set --universal nvm_default_version v18.7.0
 
-# tmux color. install https://gist.github.com/bbqtd/a4ac060d6f6b9ea6fe3aabe735aa9d95
-export TERM="tmux-256color"
 
 export RIPGREP_CONFIG_PATH="$HOME/.config/.ripgreprc"
 

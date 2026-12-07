@@ -92,7 +92,7 @@ end
             linux = bootstrap.config_links(ROOT, config, home=home, platform="linux")
             mac = bootstrap.config_links(ROOT, config, home=home, platform="darwin")
             self.assertEqual({target for _, target in linux},
-                             {config / name for name in ["fish", "nvim", "tmux", "git", "lazygit", "peco", "nix", "home-manager"]}
+                             {config / name for name in ["fish", "nvim", "herdr", "git", "lazygit", "peco", "nix", "home-manager"]}
                              | {home / ".bashrc"})
             self.assertEqual({t for _, t in mac} - {t for _, t in linux},
                              {config / name for name in ["aerospace", "wezterm", "ghostty"]})
@@ -142,13 +142,13 @@ class SetupEntryTests(unittest.TestCase):
             base = Path(temp)
             binary = base / ".nix-profile/bin"
             binary.mkdir(parents=True)
-            names = ["go", "python3", "fish", "tmux", "nvim"]
+            names = ["go", "python3", "fish", "herdr", "nvim"]
             for name in names:
                 executable = binary / name
                 executable.write_text("#!/bin/sh\nexit 0\n")
                 executable.chmod(0o755)
             result = subprocess.run([FISH, "--no-config", "-c",
-                                     'source "$argv[1]"; command -s go python3 fish tmux nvim',
+                                     'source "$argv[1]"; command -s go python3 fish herdr nvim',
                                      str(ROOT / "fish/config.fish")],
                                     env=dict(os.environ, HOME=str(base), XDG_CONFIG_HOME=str(base / ".config"),
                                              XDG_DATA_HOME=str(base / ".local/share")),

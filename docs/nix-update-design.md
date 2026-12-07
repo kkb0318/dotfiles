@@ -4,7 +4,7 @@
 
 目的はサプライチェーン攻撃などの問題が判明するまでの猶予を作ること。
 厳密な公開後168時間・過去の適格リビジョンの探索は取り下げ、
-**週1回の更新PR + PRの内容を72時間保留 + 3環境のビルド**を採用する。
+**毎日の更新確認 + PRの内容を72時間保留 + 2環境のビルド**を採用する。
 独自の公開日時データベースは作らない。待機やCI成功は安全性そのものを保証しない。
 
 ## 対象と Renovate
@@ -16,14 +16,15 @@
 
 Home Manager の nixpkgs は root の nixpkgs を follows する。
 Renovate Nix Manager が `flake.nix` を検出し、Lock File Maintenance が
-`flake.lock` 更新PRを作る。Nix限定で月曜午前6時前（Asia/Tokyo）を指定する。
+`flake.lock` 更新PRを作る。Nix限定で毎日午前6時前（Asia/Tokyo）を指定する。
 これはRenovateを起動する設定ではなく、インストール済みRenovateの処理窓。
 
 [git-refs](https://docs.renovatebot.com/modules/datasource/git-refs/) は公開日時を提供せず、
 [Nixのlock更新](https://docs.renovatebot.com/modules/manager/nix/) はNixに委譲される。
 Nixのみ `minimumReleaseAge: "0 days"` として日時不明による永久保留を避け、
 待機をCIで実施する。他managerの7日設定・自動マージ設定は変更しない。
-Nixの自動マージは導入段階では無効。不要なリベースを抑えるため
+Nixの更新はCI成功後にRenovateが自動マージする。GitHub側の自動マージに委ねず
+`platformAutomerge: false` とする。不要なリベースを抑えるため
 `rebaseWhen: conflicted` とし、スケジュール外の更新を無効にする。
 
 ## 待機の動作
@@ -39,7 +40,7 @@ Nixの自動マージは導入段階では無効。不要なリベースを抑�
 5. 追加コミット・リベースは新しいrunになるため待機を再開する。
    PR自体が古くても新しい内容を即採用しない。コメントだけではリセットしない。
 
-期限後はmacOS ARM / Intel・Linux x86_64で社用・私用のactivationPackageをビルドする。
+期限後はmacOS ARM・Linux x86_64で社用・私用のactivationPackageをビルドする。
 lockの書き換えは禁止。実機への設定適用は行わない。
 全ビルド・待機・単体テストの成功時のみ集約チェック `Nix CI` が成功する。
 他の依存だけのPRにはNixの待機を追加しない。
@@ -49,8 +50,8 @@ lockの書き換えは禁止。実機への設定適用は行わない。
 - デフォルトブランチへ取り込むと定期workflowが有効になる。
 - GitHubのruleset / branch protectionで **`Nix CI` を必須チェック**にする。
   workflowの追加だけではマージを禁止できない。CI設定・判定スクリプトの変更もレビューする。
-- Renovateが月曜の窓内に稼働し、Nixの更新PRを作ることを確認する。
-- 最初のPRで待機→自動再チェック→3環境成功を確認してから、必要ならNixの自動マージを有効にする。
+- Renovateが毎日の窓内に稼働し、Nixの更新PRを作ることを確認する。
+- 最初のPRで待機→自動再チェック→2環境成功→自動マージを確認する。
 
 待機中は意図的な失敗表示になり、概要に期限が表示される。APIエラー・日時不明は承認しない。
 ビルド失敗は別ジョブで表示され、自動で繰り返し再試行しない。
@@ -77,4 +78,4 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 
 単体テストは72時間境界、追加コミット、古いSHA、日時不明、他manager除外、改名、
 API失敗、自動再実行、ビルド失敗の再試行抑止を検証する。
-GitHub上の実API呼び出し・定期実行・3環境の実ビルド・マージ禁止は導入後の確認が必要。
+GitHub上の実API呼び出し・定期実行・2環境の実ビルド・マージ禁止は導入後の確認が必要。
