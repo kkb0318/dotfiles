@@ -4,6 +4,7 @@
   inputs = {
     # Specify the source of Home Manager and Nixpkgs.
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    herdr.url = "github:herdrdev/herdr-nix";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -11,12 +12,15 @@
   };
 
   outputs =
-    { nixpkgs, home-manager, ... }:
+    { nixpkgs, home-manager, herdr, ... }:
     let
       mkHome = system: host:
         home-manager.lib.homeManagerConfiguration {
           pkgs = import nixpkgs { inherit system; };
-          modules = [ host ];
+          modules = [
+            host
+            { home.packages = [ herdr.packages.${system}.default ]; }
+          ];
         };
       configurations = {
         work-mac = mkHome "aarch64-darwin" ./hosts/work-mac.nix;

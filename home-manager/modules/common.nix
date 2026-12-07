@@ -5,7 +5,6 @@
   # plugins. Do not also enable Home Manager's Neovim/Fish plugin management.
   home.packages = with pkgs; [
     fish
-    herdr
     neovim
     git
     gh

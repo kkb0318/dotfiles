@@ -13,8 +13,10 @@
 |---|---|
 | nixpkgs | `nixos/nixpkgs` の `nixos-unstable` |
 | home-manager | `nix-community/home-manager` の既定ブランチ |
+| herdr | `herdrdev/herdr-nix` の公式バイナリパッケージ |
 
 Home Manager の nixpkgs は root の nixpkgs を follows する。
+Herdr は公式リリースバイナリをハッシュ検証して導入し、そのFlakeと依存もlockする。
 Renovate Nix Manager が `flake.nix` を検出し、Lock File Maintenance が
 `flake.lock` 更新PRを作る。Nix限定で毎日午前6時前（Asia/Tokyo）を指定する。
 これはRenovateを起動する設定ではなく、インストール済みRenovateの処理窓。
