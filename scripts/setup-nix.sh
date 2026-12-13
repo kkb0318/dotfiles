@@ -23,16 +23,33 @@ if [[ $mode != --build-only ]]; then
         echo "Edit home-manager/hosts/$host.nix for this account before applying ($expected_user / $expected_home)." >&2
         exit 1
     }
+    # Refuse a standalone Apple Silicon install before switching the system profile.
+    if [[ $host == *-mac && -d /opt/homebrew/Library/Homebrew && ! -L /opt/homebrew/Library/Homebrew ]]; then
+        migrate=$(nix eval "${flags[@]}" --json "$flake#darwinConfigurations.$host.config.nix-homebrew.autoMigrate")
+        if [[ $migrate != true ]]; then
+            echo "Existing Homebrew detected. See home-manager/README.md before migrating." >&2
+            exit 1
+        fi
+    fi
 fi
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 nix build "${flags[@]}" "$target.activationPackage" --out-link "$scratch/result"
 echo "Built $host: $(readlink "$scratch/result")"
-[[ $mode != --build-only ]] || exit 0
+if [[ $mode == --build-only ]]; then
+    if [[ $host == *-mac ]]; then
+        nix build "${flags[@]}" "$flake#darwinConfigurations.$host.system" --no-link
+    fi
+    exit 0
+fi
 export PATH="$scratch/result/home-path/bin:$PATH"
 # Check config collisions before activation. Never overwrite another setup.
 if [[ $mode != --packages-only ]]; then
     python3 "$repo/scripts/bootstrap-plugins.py" --check
+fi
+if [[ $host == *-mac ]]; then
+    # Build as the user. Only darwin-rebuild's system switch needs sudo.
+    nix run "${flags[@]}" "$flake#darwin-rebuild" -- switch --sudo --flake "$flake#$host" "${flags[@]}"
 fi
 "$scratch/result/activate"
 state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles

@@ -13,16 +13,16 @@
 | Aquaのrhysd/dotfiles / `dotfiles link .` | `config-links.json`とPythonの設定リンク処理へ置換 |
 | Fish / Neovim / Herdrの設定リンク | 全OS共通。書き込み可能なチェックアウトへリンク |
 | Bash / Git / Lazygit / peco / Nix / Home Managerの設定リンク | 全OS共通のリンクに追加。`XDG_CONFIG_HOME`を尊重 |
-| AeroSpace / WezTerm / Ghosttyの設定リンク | Macのみ。アプリ本体はこの移行では追加しない |
+| AeroSpace / WezTerm / Ghosttyの設定リンク | Macのみ。Ghostty本体は共通Caskで導入 |
 | macOSのFinder / Dock / ファイル表示設定 | `modules/platforms/darwin.nix`のHome Manager defaultsへ移行 |
 | 最新版Fisherを取得・実行 | SHA固定のbootstrapへ移行済み |
 | Fishの補完生成 | 新セットアップのプラグイン復元後に実行 |
 | Aquaの更新・チェックサム処理 | 廃止。パッケージは`update-nix`、プラグインは`update` |
-| RenovateのAqua preset | 削除しNix managerを有効化。Nix入力の自動マージは無効 |
+| RenovateのAqua preset | 削除しNix managerを有効化。72時間の待機とCIを通過後に自動マージ |
 | Command Line Tools / Rosetta / ログインシェル変更 | OS側の任意手順として分離（下記） |
 | SDKROOTの設定 | Nixビルドにはグローバル設定しない。Xcodeを使うプロジェクト側で必要に応じて設定 |
 
-パッケージのバージョンは既存の`home-manager/flake.lock`に従う。旧Aquaのバージョンと一致するとは限らない。lock自体はこの移行で更新していない。
+Nixパッケージのバージョンは`home-manager/flake.lock`に従う。旧Aquaのバージョンと一致するとは限らない。
 
 ## OS側の任意手順
 
@@ -37,7 +37,7 @@ softwareupdate --install-rosetta --agree-to-license
 ```
 
 macOSのユーザー設定はHome Manager適用時に反映される。表示への反映にはFinder / Dockの再起動または再ログインが必要な場合がある。実行中のアプリはセットアップから強制終了しない。
-`update-nix`や`--packages-only`でもHome Managerの設定は適用される。`--packages-only`が省略するのは設定リンクの作成とプラグイン復元・補完生成。
+`update-nix`や`--packages-only`でもHome ManagerとMacのnix-darwinの設定は適用される。`--packages-only`が省略するのは設定リンクの作成とプラグイン復元・補完生成。
 
 Fishをログインシェルにする場合は、Nix構成を適用した後にBash等から実行する。
 
@@ -60,4 +60,4 @@ chsh -s "$fish_shell"
 4. 以前Fishのuniversal変数へ追加したAquaのPATHが残っている場合は、そのエントリだけを取り除く。既存のシェルにも古い環境変数が残り得るため、ログインし直す。
 5. 他のリポジトリでAquaを使用していないことを確認してから、Aqua本体・キャッシュと旧設定リンクを削除する。
 
-この変更で既存端末のHomebrew・Aquaのインストール実体やキャッシュは削除しない。Homebrewで管理中の、今回対象外のアプリにも影響させない。
+既存のHomebrewがある場合は[移行手順](../home-manager/README.md#macのhomebrew)を先に確認する。通常の適用時には宣言外のアプリを削除しない。`update-brew`は手動で追加したCaskも更新対象に含める。

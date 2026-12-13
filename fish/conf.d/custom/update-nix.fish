@@ -5,7 +5,8 @@ function update-nix --inherit-variable __dotfiles_nix_root --description "Apply 
     argparse h/help b/build-only -- $argv; or return 2
     if set -q _flag_help
         echo "Usage: update-nix [work-mac|personal-mac|work-wsl|personal-wsl] [--build-only]"
-        echo "Applies the existing lock; does not select new versions or restore plugins."
+        echo "Apply the existing lock. On macOS, also switch nix-darwin and install missing casks."
+        echo "Use update-brew for cask upgrades and update for plugin restoration."
         return 0
     end
     if test (count $argv) -gt 1

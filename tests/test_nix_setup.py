@@ -178,10 +178,53 @@ done
                                              NIX_TEST_LOG=str(log)), capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             calls = log.read_text().splitlines()
-            self.assertEqual(len(calls), 1)
-            self.assertIn("--no-update-lock-file", calls[0])
-            self.assertIn("--no-write-lock-file", calls[0])
+            self.assertEqual(len(calls), 2)
+            for call in calls:
+                self.assertIn("--no-update-lock-file", call)
+                self.assertIn("--no-write-lock-file", call)
             self.assertIn("#homeConfigurations.work-mac.activationPackage", calls[0])
+            self.assertIn("#darwinConfigurations.work-mac.system", calls[1])
+
+    def test_only_mac_switches_darwin_and_failure_stops_activation(self):
+        with tempfile.TemporaryDirectory(prefix="nix apply ") as temp:
+            base = Path(temp)
+            log = base / "calls"
+            (base / "activate").write_text('#!/bin/sh\necho activate >> "$NIX_TEST_LOG"\n')
+            (base / "activate").chmod(0o755)
+            nix = base / "nix"
+            nix.write_text('''#!/usr/bin/env bash
+printf '%s\\n' "$*" >> "$NIX_TEST_LOG"
+case "$1:$*" in
+    eval:*username) id -un ;;
+    eval:*homeDirectory) echo "$HOME" ;;
+    eval:*autoMigrate) echo true ;;
+    build:*) ln -s "$HOME" "${!#}" ;;
+    run:*) exit "$SWITCH_STATUS" ;;
+    *) exit 90 ;;
+esac
+''')
+            nix.chmod(0o755)
+            env = dict(os.environ, HOME=temp, XDG_STATE_HOME=temp, NIX_TEST_LOG=str(log),
+                       PATH=temp + os.pathsep + os.environ["PATH"])
+            for host, status in [("work-mac", 9), ("personal-mac", 0), ("work-wsl", 0)]:
+                with self.subTest(host=host):
+                    log.write_text("")
+                    result = subprocess.run(["bash", str(ROOT / "scripts/setup-nix.sh"), host, "--packages-only"],
+                                            env=dict(env, SWITCH_STATUS=str(status)), capture_output=True, text=True)
+                    self.assertEqual(result.returncode, status, result.stderr)
+                    calls = log.read_text().splitlines()
+                    if host.endswith("-mac"):
+                        switch, = [call for call in calls if call.startswith("run ")]
+                        self.assertIn("#darwin-rebuild -- switch --sudo --flake", switch)
+                        self.assertIn(f"#{host} --no-write-lock-file --no-update-lock-file", switch)
+                    else:
+                        self.assertNotIn("darwin", log.read_text())
+                    self.assertEqual("activate" in calls, status == 0)
+                    state = base / "dotfiles/nix-host"
+                    if status:
+                        self.assertFalse(state.exists())
+                    else:
+                        self.assertEqual(state.read_text().strip(), host)
 
     @unittest.skipUnless(FISH, "fish required")
     def test_update_nix_remembers_host_and_propagates_failures(self):

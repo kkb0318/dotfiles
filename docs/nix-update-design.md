@@ -14,8 +14,12 @@
 | nixpkgs | `nixos/nixpkgs` の `nixos-unstable` |
 | home-manager | `nix-community/home-manager` の既定ブランチ |
 | herdr | `herdrdev/herdr-nix` の公式バイナリパッケージ |
+| nix-darwin | `nix-darwin/nix-darwin` と対応するNixpkgs |
+| nix-homebrew | `zhaofengli/nix-homebrew` とその入力 `Homebrew/brew` |
 
 Home Manager の nixpkgs は root の nixpkgs を follows する。
+nix-darwin はリリースの互換性を保つため、専用のNixpkgsも同じlockに固定する。
+Homebrew本体もこの待機の対象に含める。TapとCaskのバージョンは固定せず、[別途更新する](updates.md)。
 Herdr は公式リリースバイナリをハッシュ検証して導入し、そのFlakeと依存もlockする。
 Renovate Nix Manager が `flake.nix` を検出し、Lock File Maintenance が
 `flake.lock` 更新PRを作る。Nix限定で毎日午前6時前（Asia/Tokyo）を指定する。
@@ -43,6 +47,7 @@ Nixの更新はCI成功後にRenovateが自動マージする。GitHub側の自�
    PR自体が古くても新しい内容を即採用しない。コメントだけではリセットしない。
 
 期限後はmacOS ARM・Linux x86_64で社用・私用のactivationPackageをビルドする。
+macOSでは両方のnix-darwinシステムもビルドする。
 lockの書き換えは禁止。実機への設定適用は行わない。
 全ビルド・待機・単体テストの成功時のみ集約チェック `Nix CI` が成功する。
 他の依存だけのPRにはNixの待機を追加しない。

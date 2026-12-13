@@ -6,7 +6,7 @@ function update --inherit-variable __dotfiles_update_root --description "Apply r
     argparse h/help n/dry-run -- $argv; or return 2
     if set -q _flag_help
         echo "Usage: update [--dry-run]"
-        echo "Apply reviewed Fisher and Lazy pins. Use update-nix for packages. See docs/updates.md."
+        echo "Apply reviewed Fisher and Lazy pins. Use update-nix for Nix and update-brew for casks."
         return 0
     end
     if set -q argv[1]

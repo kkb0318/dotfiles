@@ -58,9 +58,14 @@ jobs:
         env:
           NIX_SYSTEM: ${{ matrix.system }}
         run: |
-          nix build --no-link --no-write-lock-file \
+          nix build --no-link --no-write-lock-file --no-update-lock-file \
             "path:./home-manager#checks.${NIX_SYSTEM}.work" \
             "path:./home-manager#checks.${NIX_SYSTEM}.personal"
+          if [[ "$NIX_SYSTEM" == aarch64-darwin ]]; then
+            nix build --no-link --no-write-lock-file --no-update-lock-file \
+              "path:./home-manager#checks.${NIX_SYSTEM}.work-darwin" \
+              "path:./home-manager#checks.${NIX_SYSTEM}.personal-darwin"
+          fi
           git diff --exit-code -- home-manager/flake.lock
 
   required:

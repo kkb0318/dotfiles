@@ -79,6 +79,33 @@ source "$argv[1]"
     def calls(self):
         return [json.loads(line) for line in self.log.read_text().splitlines()] if self.log.exists() else []
 
+    def run_brew(self, *args):
+        script = ROOT / "fish/conf.d/custom/update-brew.fish"
+        return subprocess.run([FISH, "--no-config", "-c", 'source "$argv[1]"; update-brew $argv[2..-1]',
+                               str(script), *args], env=self.env, text=True, capture_output=True, timeout=20)
+
+    def test_brew_upgrades_only_casks_after_update(self):
+        result = self.run_brew()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([(c["name"], c["args"]) for c in self.calls()],
+                         [("brew", ["update"]), ("brew", ["upgrade", "--cask"])])
+
+    def test_brew_dry_run_only_lists_outdated_casks(self):
+        result = self.run_brew("--dry-run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([c["args"] for c in self.calls()], [["outdated", "--cask"]])
+
+    def test_brew_update_failure_stops_upgrade(self):
+        self.env["UPDATE_TEST_FAIL"] = "brew"
+        self.assertEqual(self.run_brew().returncode, 1)
+        self.assertEqual([c["args"] for c in self.calls()], [["update"]])
+
+    def test_brew_rejects_arguments_and_reports_missing_command(self):
+        self.assertEqual(self.run_brew("ghostty").returncode, 2)
+        (self.bin / "brew").unlink()
+        self.assertEqual(self.run_brew("-n").returncode, 1)
+        self.assertEqual(self.calls(), [])
+
     def test_apply_uses_explicit_pins_and_never_calls_held_managers(self):
         result = self.run_update()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
