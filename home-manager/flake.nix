@@ -5,6 +5,11 @@
     # Specify the source of Home Manager and Nixpkgs.
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     herdr.url = "github:herdrdev/herdr-nix";
+    sofka = {
+      url = "github:nklmilojevic/sofka";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
     # Keep nix-darwin's matching Nixpkgs while Home Manager is on an older release.
     nix-darwin.url = "github:nix-darwin/nix-darwin";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
@@ -15,14 +20,19 @@
   };
 
   outputs =
-    { nixpkgs, home-manager, herdr, nix-darwin, nix-homebrew, ... }:
+    { nixpkgs, home-manager, herdr, sofka, nix-darwin, nix-homebrew, ... }:
     let
       mkHome = system: host:
         home-manager.lib.homeManagerConfiguration {
           pkgs = import nixpkgs { inherit system; };
           modules = [
             host
-            { home.packages = [ herdr.packages.${system}.default ]; }
+            {
+              home.packages = [
+                herdr.packages.${system}.default
+                sofka.packages.${system}.default
+              ];
+            }
           ];
         };
       configurations = {

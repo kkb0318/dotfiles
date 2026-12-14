@@ -5,11 +5,13 @@ let
     "ghostty"
     "visual-studio-code"
     "raycast"
-  ];
-  personalCasks = [
     "contexts"
     "cleanshot"
     "rectangle"
+  ];
+  personalCasks = [
+    "tailscale-app"
+    "chatgpt"
   ];
   workCasks = [ ];
 in

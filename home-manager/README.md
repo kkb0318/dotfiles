@@ -33,8 +33,8 @@ MacではHome Managerと同じアカウントでnix-darwinを構成する。`--b
 
 | 構成 | 導入するアプリ |
 |---|---|
-| 両方 | Ghostty、Visual Studio Code、Raycast |
-| 私用のみ | Contexts、CleanShot X、Rectangle |
+| 両方 | Ghostty、Visual Studio Code、Raycast、Contexts、CleanShot X、Rectangle |
+| 私用のみ | Tailscale（`tailscale-app`）、ChatGPT |
 | 社用のみ | 追加なし |
 
 新規Macではnix-homebrewがHomebrew本体を導入する。適用時に不足しているCaskをインストールし、既存のCaskのアップグレードや宣言外のアプリの削除は行わない。リストから外したアプリも残る。
@@ -55,7 +55,10 @@ MacではHome Managerと同じアカウントでnix-darwinを構成する。`--b
 - `modules/platforms/`: OS固有の設定。
 - `hosts/`: 端末ごとの組み合わせとアカウント情報。
 
-CLIは社用・私用で共通。用途別ファイルの`home.packages`に追加すると、共通構成へ合成される。
+Mac・WSLの全構成に[共通のCLI](modules/common.nix)と、[flake.nix](flake.nix)で指定したHerdr・[Sofka](https://github.com/nklmilojevic/sofka)を導入する。
+Codex CLI（`pkgs.codex`）は[私用Mac](hosts/personal-mac.nix)だけに導入する。既存のHomebrew版は自動削除しないため、移行後はFishで`type -a codex`を実行して参照先を確認する。
+
+用途別ファイルの`home.packages`に追加すると、共通構成へ合成される。
 
 ```nix
 { pkgs, ... }: {
@@ -63,7 +66,7 @@ CLIは社用・私用で共通。用途別ファイルの`home.packages`に追�
 }
 ```
 
-共通のCLIは[modules/common.nix](modules/common.nix)で管理する。Goやgoplsなどプロジェクトに依存するツールはプロジェクト別のFlakeで固定する。
+Goやgoplsなどプロジェクトに依存するツールはプロジェクト別のFlakeで固定する。
 
 ## 更新と復元
 

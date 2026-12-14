@@ -14,6 +14,7 @@
 | nixpkgs | `nixos/nixpkgs` の `nixos-unstable` |
 | home-manager | `nix-community/home-manager` の既定ブランチ |
 | herdr | `herdrdev/herdr-nix` の公式バイナリパッケージ |
+| sofka | [公式Flake](https://github.com/nklmilojevic/sofka) とビルド用のcrane。NixpkgsとHome Managerはrootの入力を共有 |
 | nix-darwin | `nix-darwin/nix-darwin` と対応するNixpkgs |
 | nix-homebrew | `zhaofengli/nix-homebrew` とその入力 `Homebrew/brew` |
 
