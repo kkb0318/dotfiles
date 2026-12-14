@@ -3,11 +3,11 @@
 set -euo pipefail
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 usage() {
-    echo "Usage: bash scripts/setup-nix.sh {work-mac|personal-mac|work-wsl|personal-wsl} [--build-only|--packages-only]"
+    echo "Usage: bash scripts/setup-nix.sh {env1-mac|env2-mac|env3-wsl|env4-wsl} [--build-only|--packages-only]"
 }
 if [[ ${1:-} == --help ]]; then usage; exit 0; fi
 host=${1:-}
-case "$host" in work-mac|personal-mac|work-wsl|personal-wsl) ;; *) usage >&2; exit 2 ;; esac
+case "$host" in env1-mac|env2-mac|env3-wsl|env4-wsl) ;; *) usage >&2; exit 2 ;; esac
 mode=${2:-}
 case "$mode" in ''|--build-only|--packages-only) ;; *) usage >&2; exit 2 ;; esac
 [[ $# -le 2 ]] || { usage >&2; exit 2; }

@@ -3,8 +3,8 @@
 CLIとHomebrew本体はNix、Fish / Neovimプラグインは固定したコミットから適用する。MacのCaskはアプリ一覧だけを宣言し、更新は別に実行する。
 
 ```fish
-update-nix personal-mac --build-only
-update-nix personal-mac
+update-nix env1-mac --build-only
+update-nix env1-mac
 update-brew --dry-run
 update-brew
 update --dry-run

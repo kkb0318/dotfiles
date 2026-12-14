@@ -173,7 +173,7 @@ for ((i=1; i<=$#; i++)); do
 done
 ''')
             nix.chmod(0o755)
-            result = subprocess.run(["bash", str(ROOT / "scripts/setup-nix.sh"), "work-mac", "--build-only"],
+            result = subprocess.run(["bash", str(ROOT / "scripts/setup-nix.sh"), "env2-mac", "--build-only"],
                                     env=dict(os.environ, PATH=str(binary) + os.pathsep + os.environ["PATH"],
                                              NIX_TEST_LOG=str(log)), capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -182,8 +182,8 @@ done
             for call in calls:
                 self.assertIn("--no-update-lock-file", call)
                 self.assertIn("--no-write-lock-file", call)
-            self.assertIn("#homeConfigurations.work-mac.activationPackage", calls[0])
-            self.assertIn("#darwinConfigurations.work-mac.system", calls[1])
+            self.assertIn("#homeConfigurations.env2-mac.activationPackage", calls[0])
+            self.assertIn("#darwinConfigurations.env2-mac.system", calls[1])
 
     def test_only_mac_switches_darwin_and_failure_stops_activation(self):
         with tempfile.TemporaryDirectory(prefix="nix apply ") as temp:
@@ -206,7 +206,7 @@ esac
             nix.chmod(0o755)
             env = dict(os.environ, HOME=temp, XDG_STATE_HOME=temp, NIX_TEST_LOG=str(log),
                        PATH=temp + os.pathsep + os.environ["PATH"])
-            for host, status in [("work-mac", 9), ("personal-mac", 0), ("work-wsl", 0)]:
+            for host, status in [("env2-mac", 9), ("env1-mac", 0), ("env4-wsl", 0)]:
                 with self.subTest(host=host):
                     log.write_text("")
                     result = subprocess.run(["bash", str(ROOT / "scripts/setup-nix.sh"), host, "--packages-only"],
@@ -239,12 +239,12 @@ esac
             (scripts / "setup-nix.sh").write_text('printf "%s\\n" "$*"; exit 7\n')
             state = base / "state/dotfiles"
             state.mkdir(parents=True)
-            (state / "nix-host").write_text("work-wsl\n")
+            (state / "nix-host").write_text("env4-wsl\n")
             env = dict(os.environ, XDG_STATE_HOME=str(base / "state"))
             result = subprocess.run([FISH, "--no-config", "-c", 'source "$argv[1]"; update-nix', str(source)],
                                     env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 7, result.stderr)
-            self.assertIn("work-wsl --packages-only", result.stdout)
+            self.assertIn("env4-wsl --packages-only", result.stdout)
             invalid = subprocess.run([FISH, "--no-config", "-c",
                                       'source "$argv[1]"; update-nix wrong-host', str(source)],
                                      env=env, capture_output=True, text=True)

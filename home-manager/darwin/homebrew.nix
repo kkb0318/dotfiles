@@ -9,11 +9,11 @@ let
     "cleanshot"
     "rectangle"
   ];
-  personalCasks = [
+  env1Casks = [
     "tailscale-app"
     "chatgpt"
   ];
-  workCasks = [ ];
+  env2Casks = [ ];
 in
 {
   nix-homebrew = {
@@ -33,7 +33,7 @@ in
     };
     casks =
       commonCasks
-      ++ lib.optionals (profile == "personal") personalCasks
-      ++ lib.optionals (profile == "work") workCasks;
+      ++ lib.optionals (profile == "env1-mac") env1Casks
+      ++ lib.optionals (profile == "env2-mac") env2Casks;
   };
 }

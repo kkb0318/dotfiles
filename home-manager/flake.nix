@@ -1,5 +1,5 @@
 {
-  description = "Shared dotfiles with optional work/personal packages on macOS and WSL";
+  description = "Shared dotfiles with multiple environment-specific packages on macOS and WSL";
 
   inputs = {
     # Specify the source of Home Manager and Nixpkgs.
@@ -36,14 +36,14 @@
           ];
         };
       configurations = {
-        work-mac = mkHome "aarch64-darwin" ./hosts/work-mac.nix;
-        personal-mac = mkHome "aarch64-darwin" ./hosts/personal-mac.nix;
-        work-wsl = mkHome "x86_64-linux" ./hosts/work-wsl.nix;
-        personal-wsl = mkHome "x86_64-linux" ./hosts/personal-wsl.nix;
+        env2-mac = mkHome "aarch64-darwin" ./hosts/env2-mac.nix;
+        env1-mac = mkHome "aarch64-darwin" ./hosts/env1-mac.nix;
+        env4-wsl = mkHome "x86_64-linux" ./hosts/env4-wsl.nix;
+        env3-wsl = mkHome "x86_64-linux" ./hosts/env3-wsl.nix;
       };
       mkDarwin = profile:
         let
-          identity = configurations."${profile}-mac".config.home;
+          identity = configurations."${profile}".config.home;
         in
         nix-darwin.lib.darwinSystem {
           specialArgs = { inherit identity profile; };
@@ -59,25 +59,25 @@
           ];
         };
       darwinConfigurations = {
-        work-mac = mkDarwin "work";
-        personal-mac = mkDarwin "personal";
+        env1-mac = mkDarwin "env1-mac";
+        env2-mac = mkDarwin "env2-mac";
       };
     in
     {
       # Keep the original entry point working during the migration.
-      homeConfigurations = configurations // { kkb = configurations.personal-mac; };
+      homeConfigurations = configurations // { kkb = configurations.env1-mac; };
       inherit darwinConfigurations;
       packages.aarch64-darwin.darwin-rebuild = nix-darwin.packages.aarch64-darwin.darwin-rebuild;
       checks = {
         aarch64-darwin = {
-          work = configurations.work-mac.activationPackage;
-          personal = configurations.personal-mac.activationPackage;
-          work-darwin = darwinConfigurations.work-mac.system;
-          personal-darwin = darwinConfigurations.personal-mac.system;
+          env1 = configurations.env1-mac.activationPackage;
+          env2 = configurations.env2-mac.activationPackage;
+          env1-darwin = darwinConfigurations.env1-mac.system;
+          env2-darwin = darwinConfigurations.env2-mac.system;
         };
         x86_64-linux = {
-          work = configurations.work-wsl.activationPackage;
-          personal = configurations.personal-wsl.activationPackage;
+          env3 = configurations.env3-wsl.activationPackage;
+          env4 = configurations.env4-wsl.activationPackage;
         };
       };
     };

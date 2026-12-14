@@ -54,17 +54,20 @@ jobs:
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
-      - name: Build work and personal profiles from the committed lock
+      - name: Build environment profiles from the committed lock
         env:
           NIX_SYSTEM: ${{ matrix.system }}
         run: |
-          nix build --no-link --no-write-lock-file --no-update-lock-file \
-            "path:./home-manager#checks.${NIX_SYSTEM}.work" \
-            "path:./home-manager#checks.${NIX_SYSTEM}.personal"
           if [[ "$NIX_SYSTEM" == aarch64-darwin ]]; then
             nix build --no-link --no-write-lock-file --no-update-lock-file \
-              "path:./home-manager#checks.${NIX_SYSTEM}.work-darwin" \
-              "path:./home-manager#checks.${NIX_SYSTEM}.personal-darwin"
+              "path:./home-manager#checks.${NIX_SYSTEM}.env1" \
+              "path:./home-manager#checks.${NIX_SYSTEM}.env2" \
+              "path:./home-manager#checks.${NIX_SYSTEM}.env2-darwin" \
+              "path:./home-manager#checks.${NIX_SYSTEM}.env1-darwin"
+          else
+            nix build --no-link --no-write-lock-file --no-update-lock-file \
+              "path:./home-manager#checks.${NIX_SYSTEM}.env3" \
+              "path:./home-manager#checks.${NIX_SYSTEM}.env4"
           fi
           git diff --exit-code -- home-manager/flake.lock
 

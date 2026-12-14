@@ -4,7 +4,7 @@ set -l __dotfiles_nix_root (path resolve (path dirname "$__dotfiles_nix_source")
 function update-nix --inherit-variable __dotfiles_nix_root --description "Apply the existing Nix lock for this host"
     argparse h/help b/build-only -- $argv; or return 2
     if set -q _flag_help
-        echo "Usage: update-nix [work-mac|personal-mac|work-wsl|personal-wsl] [--build-only]"
+        echo "Usage: update-nix [env1-mac|env2-mac|env3-wsl|env4-wsl] [--build-only]"
         echo "Apply the existing lock. On macOS, also switch nix-darwin and install missing casks."
         echo "Use update-brew for cask upgrades and update for plugin restoration."
         return 0
@@ -21,7 +21,7 @@ function update-nix --inherit-variable __dotfiles_nix_root --description "Apply 
             read host < "$state_home/dotfiles/nix-host"
         end
     end
-    if not contains -- "$host" work-mac personal-mac work-wsl personal-wsl
+    if not contains -- "$host" env1-mac env2-mac env3-wsl env4-wsl
         echo "update-nix: select a host explicitly on the first run (see --help)" >&2
         return 2
     end

@@ -62,6 +62,14 @@ end
 
 # update function moved to fish/functions/update.fish
 
+# Added by Antigravity
+fish_add_path /Users/kkb/.antigravity/antigravity/bin
+
+fish_add_path $HOME/.local/bin
+
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '/Users/kkb/Downloads/google-cloud-sdk/path.fish.inc' ]; . '/Users/kkb/Downloads/google-cloud-sdk/path.fish.inc'; end
+
 # Prefer the selected Home Manager generation over the legacy managers above.
 # direnv may still select a project environment at the prompt.
 for profile in "$HOME/.nix-profile" "$HOME/.local/state/nix/profiles/profile" "/etc/profiles/per-user/$USER"
