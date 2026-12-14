@@ -11,6 +11,10 @@ export CURLBIN="/usr/local/opt/curl/bin"
 PATH=${HOMEBREW_ARM_BIN}:${HOMEBREW_X86_64_BIN}:${HOMEBREW_LINUX_BIN}:${LOCALBIN}:/usr/bin:/bin:/opt/local/sbin:${PATH}
 PATH=${CURLBIN}:${PATH}
 
+. "$HOME/.cargo/env"
+
+. "$HOME/.local/share/../bin/env"
+
 for profile in "$HOME/.nix-profile" "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/profile" "/etc/profiles/per-user/$(id -un)"; do
     if [ -d "$profile/bin" ]; then
         export PATH="$profile/bin:$PATH"
