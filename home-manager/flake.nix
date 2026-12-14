@@ -22,9 +22,21 @@
   outputs =
     { nixpkgs, home-manager, herdr, sofka, nix-darwin, nix-homebrew, ... }:
     let
+      homeConfigs = {
+        env1-mac = mkHome "aarch64-darwin" ./hosts/env1-mac.nix;
+        env2-mac = mkHome "aarch64-darwin" ./hosts/env2-mac.nix;
+        env3-wsl = mkHome "x86_64-linux" ./hosts/env3-wsl.nix;
+        env4-wsl = mkHome "x86_64-linux" ./hosts/env4-wsl.nix;
+      };
+
+      darwinConfigurations = {
+        env1-mac = mkDarwin "env1-mac";
+        env2-mac = mkDarwin "env2-mac";
+      };
+
       mkHome = system: host:
         home-manager.lib.homeManagerConfiguration {
-          pkgs = import nixpkgs { inherit system; };
+          pkgs = nixpkgs.legacyPackages.${system};
           modules = [
             host
             {
@@ -35,50 +47,50 @@
             }
           ];
         };
-      configurations = {
-        env2-mac = mkHome "aarch64-darwin" ./hosts/env2-mac.nix;
-        env1-mac = mkHome "aarch64-darwin" ./hosts/env1-mac.nix;
-        env4-wsl = mkHome "x86_64-linux" ./hosts/env4-wsl.nix;
-        env3-wsl = mkHome "x86_64-linux" ./hosts/env3-wsl.nix;
-      };
+
       mkDarwin = profile:
         let
-          identity = configurations."${profile}".config.home;
+          username = homeConfigs.${profile}.config.home.username;
         in
         nix-darwin.lib.darwinSystem {
-          specialArgs = { inherit identity profile; };
+          specialArgs = { inherit username; };
           modules = [
             nix-homebrew.darwinModules.default
             ./darwin/homebrew.nix
+            ./darwin/${profile}.nix
             {
               nixpkgs.hostPlatform = "aarch64-darwin";
               system.stateVersion = 7;
-              system.primaryUser = identity.username;
+              system.primaryUser = username;
               nix.settings.experimental-features = [ "nix-command" "flakes" ];
             }
           ];
         };
-      darwinConfigurations = {
-        env1-mac = mkDarwin "env1-mac";
-        env2-mac = mkDarwin "env2-mac";
-      };
+
+      inherit (nixpkgs) lib;
+      profilesBySystem = lib.groupBy
+        (profile: homeConfigs.${profile}.pkgs.stdenv.hostPlatform.system)
+        (builtins.attrNames homeConfigs);
+
+      # Preserve the existing env1 / env1-darwin check names.
+      checksForProfile = profile:
+        let
+          name = lib.removeSuffix "-mac" (lib.removeSuffix "-wsl" profile);
+        in
+        {
+          ${name} = homeConfigs.${profile}.activationPackage;
+        }
+        // lib.optionalAttrs (darwinConfigurations ? ${profile}) {
+          "${name}-darwin" = darwinConfigurations.${profile}.system;
+        };
     in
     {
       # Keep the original entry point working during the migration.
-      homeConfigurations = configurations // { kkb = configurations.env1-mac; };
+      homeConfigurations = homeConfigs // { kkb = homeConfigs.env1-mac; };
       inherit darwinConfigurations;
       packages.aarch64-darwin.darwin-rebuild = nix-darwin.packages.aarch64-darwin.darwin-rebuild;
-      checks = {
-        aarch64-darwin = {
-          env1 = configurations.env1-mac.activationPackage;
-          env2 = configurations.env2-mac.activationPackage;
-          env1-darwin = darwinConfigurations.env1-mac.system;
-          env2-darwin = darwinConfigurations.env2-mac.system;
-        };
-        x86_64-linux = {
-          env3 = configurations.env3-wsl.activationPackage;
-          env4 = configurations.env4-wsl.activationPackage;
-        };
-      };
+      checks = lib.mapAttrs
+        (_: profiles: lib.mergeAttrsList (map checksForProfile profiles))
+        profilesBySystem;
     };
 }

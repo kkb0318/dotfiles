@@ -3,25 +3,20 @@
   home.stateVersion = "25.05";
   # Keep Lazy/Fisher and the existing writable config directories in charge of
   # plugins. Do not also enable Home Manager's Neovim/Fish plugin management.
-  home.packages = with pkgs; [
-    fish
-    neovim
-    git
-    gh
-    yq-go
-    kubectl
-    curl # Fisher's pinned archive downloads
+  home.packages = [
+    pkgs.fish
+    pkgs.neovim
+    pkgs.git
+    pkgs.gh
+    pkgs.yq-go
+    pkgs.kubectl
+    pkgs.curl # Fisher's pinned archive downloads
     # Required by existing Fish plugins and Neovim's picker.
-    fzf
-    ghq
-    ripgrep
-    lazygit
-    peco
-    # Project Depend
-    # gopls
-    # ruff
-    # go
-    # python313
+    pkgs.fzf
+    pkgs.ghq
+    pkgs.ripgrep
+    pkgs.lazygit
+    pkgs.peco
   ];
   programs.home-manager.enable = true;
   # Preserve the existing direnv setup and its hook in fish/config.fish.

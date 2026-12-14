@@ -37,6 +37,10 @@ bash scripts/setup-nix.sh env1-mac
 - `modules/env1-mac.nix`、`modules/env2-mac.nix`、`modules/env3-wsl.nix`、`modules/env4-wsl.nix`: 各環境固有のパッケージと設定。
 - `modules/platforms/`: OS固有の設定。
 - `hosts/`: 端末ごとの組み合わせとアカウント情報。
+- [darwin/homebrew.nix](darwin/homebrew.nix) には全 Mac 共通の cask を追加する。
+- Mac 固有の cask は [darwin/env1-mac.nix](darwin/env1-mac.nix) または [darwin/env2-mac.nix](darwin/env2-mac.nix) の `homebrew.casks` に追加する。
+
+[flake.nix](flake.nix) の `checks` は `homeConfigs` と対応する `darwinConfigurations` から自動生成される。Mac の環境を追加するときは、同じ環境名で `darwin/<環境名>.nix` も作成する。
 
 Mac・WSLの全構成に[共通のCLI](modules/common.nix)と、[flake.nix](flake.nix)で指定したHerdr・[Sofka](https://github.com/nklmilojevic/sofka)を導入する。
 Codex CLI（`pkgs.codex`）は[env1-mac](hosts/env1-mac.nix)だけに導入する。既存のHomebrew版は自動削除しないため、移行後はFishで`type -a codex`を実行して参照先を確認する。

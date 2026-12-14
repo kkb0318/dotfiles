@@ -1,7 +1,7 @@
 { pkgs, ... }:
 {
   assertions = [{
-    assertion = pkgs.stdenv.isDarwin;
+    assertion = pkgs.stdenv.hostPlatform.isDarwin;
     message = "The darwin module requires a macOS system.";
   }];
   # User preferences previously applied by the legacy setup script.
