@@ -23,16 +23,6 @@ bash scripts/setup-nix.sh env1-mac
 
 `config-links.json`に従い設定をチェックアウトへリンクする。別の設定がある場合は上書きせず停止する。適用後はFishを起動し直す。MacではFinder / Dock等のユーザー設定も適用する。ログインシェルとWindowsホストは変更しない。
 
-### Home Manager だけを適用する場合
-
-既存の Homebrew を残したまま、管理者権限なしで CLI、設定リンク、Mac のユーザー設定を適用できる。nix-darwin、Cask、プラグイン、ログインシェルは変更しない。
-
-```sh
-bash scripts/setup-nix.sh env1-mac --home-only
-```
-
-次回から Fish で `update-nix --home-only` を実行する。引数なしの `update-nix` は Mac ではシステムの切り替えも行う。ログインシェルが `/opt/homebrew/bin/fish` の場合、Homebrew 版 Fish を削除する前に `chsh -s /bin/zsh` などで変更し、新しいターミナルでログインできることを確認する。
-
 ### 既存のHomebrewを移行する場合
 
 通常は`autoMigrate = false`。通常のHomebrewが既にある場合はシステムの切り替え前に停止する。移行するとHomebrew本体がNix管理のものに置き換わる。

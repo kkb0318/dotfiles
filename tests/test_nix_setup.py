@@ -245,11 +245,6 @@ esac
                                     env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 7, result.stderr)
             self.assertIn("env4-wsl --packages-only", result.stdout)
-            home_only = subprocess.run([FISH, "--no-config", "-c",
-                                        'source "$argv[1]"; update-nix --home-only', str(source)],
-                                       env=env, capture_output=True, text=True)
-            self.assertEqual(home_only.returncode, 7)
-            self.assertIn("env4-wsl --home-only", home_only.stdout)
             invalid = subprocess.run([FISH, "--no-config", "-c",
                                       'source "$argv[1]"; update-nix wrong-host', str(source)],
                                      env=env, capture_output=True, text=True)

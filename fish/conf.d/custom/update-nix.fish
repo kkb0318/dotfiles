@@ -2,11 +2,10 @@ set -l __dotfiles_nix_source (path resolve (status filename))
 set -l __dotfiles_nix_root (path resolve (path dirname "$__dotfiles_nix_source")/../../..)
 
 function update-nix --inherit-variable __dotfiles_nix_root --description "Apply the existing Nix lock for this host"
-    argparse -x build-only,home-only h/help b/build-only home-only -- $argv; or return 2
+    argparse h/help b/build-only -- $argv; or return 2
     if set -q _flag_help
-        echo "Usage: update-nix [env1-mac|env2-mac|env3-wsl|env4-wsl] [--build-only|--home-only]"
+        echo "Usage: update-nix [env1-mac|env2-mac|env3-wsl|env4-wsl] [--build-only]"
         echo "Apply the existing lock. On macOS, also switch nix-darwin and install missing casks."
-        echo "Use --home-only to apply Home Manager and config links without nix-darwin."
         echo "Use update-brew for cask upgrades and update for plugin restoration."
         return 0
     end
@@ -27,7 +26,6 @@ function update-nix --inherit-variable __dotfiles_nix_root --description "Apply 
         return 2
     end
     set -l mode --packages-only
-    set -q _flag_home_only; and set mode --home-only
     set -q _flag_build_only; and set mode --build-only
     command bash "$__dotfiles_nix_root/scripts/setup-nix.sh" "$host" "$mode"
 end
