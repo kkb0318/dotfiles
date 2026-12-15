@@ -21,7 +21,6 @@
       "visual-studio-code"
       "raycast"
       "contexts"
-      "cleanshot"
       "rectangle"
     ];
   };
