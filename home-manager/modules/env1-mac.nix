@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
-  # Add env1-mac-specific home.packages or settings here.
+  home.packages = [ pkgs.mise ];
 }

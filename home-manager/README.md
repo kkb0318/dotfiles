@@ -1,6 +1,6 @@
 # Nix / Home Manager / nix-darwin
 
-MacとWSL内の開発環境を管理する。Fish・Herdr・Neovim本体はNix、プラグインはLazy / Fisherで管理する。
+MacとWSL内の開発環境を管理する。パッケージはNixとHomebrew、プラグインはLazy / Fisherで管理する。
 
 ## セットアップ
 
@@ -42,8 +42,7 @@ bash scripts/setup-nix.sh env1-mac
 
 [flake.nix](flake.nix) の `checks` は `homeConfigs` と対応する `darwinConfigurations` から自動生成される。Mac の環境を追加するときは、同じ環境名で `darwin/<環境名>.nix` も作成する。
 
-Mac・WSLの全構成に[共通のCLI](modules/common.nix)と、[flake.nix](flake.nix)で指定したHerdr・[Sofka](https://github.com/nklmilojevic/sofka)を導入する。
-Codex CLI（`pkgs.codex`）は[env1-mac](hosts/env1-mac.nix)だけに導入する。既存のHomebrew版は自動削除しないため、移行後はFishで`type -a codex`を実行して参照先を確認する。
+Homebrew から Nix に移行したコマンドは、Fish で `type -a <コマンド名>` を実行して参照先を確認する。
 
 環境別ファイルの`home.packages`に追加すると、共通構成へ合成される。
 
