@@ -92,10 +92,10 @@ end
             linux = bootstrap.config_links(ROOT, config, home=home, platform="linux")
             mac = bootstrap.config_links(ROOT, config, home=home, platform="darwin")
             self.assertEqual({target for _, target in linux},
-                             {config / name for name in ["fish", "nvim", "herdr", "git", "lazygit", "peco", "nix", "home-manager"]}
+                             {config / name for name in ["fish", "nvim", "herdr/config.toml", "git", "lazygit", "peco", "nix", "home-manager"]}
                              | {home / ".bashrc"})
             self.assertEqual({t for _, t in mac} - {t for _, t in linux},
-                             {config / name for name in ["aerospace", "wezterm", "ghostty"]})
+                             {config / name for name in ["wezterm", "ghostty"]})
             bootstrap.apply_config_links(linux)
             for source, target in linux:
                 self.assertEqual(target.resolve(), source.resolve())
@@ -245,6 +245,11 @@ esac
                                     env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 7, result.stderr)
             self.assertIn("env4-wsl --packages-only", result.stdout)
+            home_only = subprocess.run([FISH, "--no-config", "-c",
+                                        'source "$argv[1]"; update-nix --home-only', str(source)],
+                                       env=env, capture_output=True, text=True)
+            self.assertEqual(home_only.returncode, 7)
+            self.assertIn("env4-wsl --home-only", home_only.stdout)
             invalid = subprocess.run([FISH, "--no-config", "-c",
                                       'source "$argv[1]"; update-nix wrong-host', str(source)],
                                      env=env, capture_output=True, text=True)

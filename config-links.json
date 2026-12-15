@@ -2,7 +2,7 @@
   "common": [
     { "source": "fish", "base": "config", "target": "fish" },
     { "source": "nvim", "base": "config", "target": "nvim" },
-    { "source": "herdr", "base": "config", "target": "herdr" },
+    { "source": "herdr/config.toml", "base": "config", "target": "herdr/config.toml" },
     { "source": "bash/.bashrc", "base": "home", "target": ".bashrc" },
     { "source": "git", "base": "config", "target": "git" },
     { "source": "lazygit", "base": "config", "target": "lazygit" },
@@ -11,7 +11,6 @@
     { "source": "home-manager", "base": "config", "target": "home-manager" }
   ],
   "darwin": [
-    { "source": "aerospace", "base": "config", "target": "aerospace" },
     { "source": "wezterm", "base": "config", "target": "wezterm" },
     { "source": "ghostty", "base": "config", "target": "ghostty" }
   ]
