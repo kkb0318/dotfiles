@@ -1,0 +1,53 @@
+{
+    "SUEnableAutomaticChecks": false,
+    "SUHasLaunchedBefore": true,
+    "allowAnyShortcut": true,
+    "alternateDefaultShortcuts": true,
+    "bottomHalf": {
+        "keyCode": 125,
+        "modifierFlags": 393216
+    },
+    "bottomLeft": {},
+    "bottomRight": {},
+    "center": {},
+    "internalTilingNotified": true,
+    "lastVersion": "112",
+    "leftHalf": {
+        "keyCode": 123,
+        "modifierFlags": 393216
+    },
+    "maximize": {
+        "keyCode": 36,
+        "modifierFlags": 393216
+    },
+    "maximizeHeight": {},
+    "nextDisplay": {
+        "keyCode": 124,
+        "modifierFlags": 1441792
+    },
+    "previousDisplay": {
+        "keyCode": 123,
+        "modifierFlags": 1441792
+    },
+    "reflowTodo": {
+        "keyCode": 45,
+        "modifierFlags": 786432
+    },
+    "restore": {},
+    "rightHalf": {
+        "keyCode": 124,
+        "modifierFlags": 393216
+    },
+    "subsequentExecutionMode": 1,
+    "toggleTodo": {
+        "keyCode": 11,
+        "modifierFlags": 786432
+    },
+    "topHalf": {
+        "keyCode": 126,
+        "modifierFlags": 393216
+    },
+    "topLeft": {},
+    "topRight": {},
+    "windowSnapping": 2
+}

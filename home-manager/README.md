@@ -23,6 +23,17 @@ bash scripts/setup-nix.sh env1-mac
 
 `config-links.json`に従い設定をチェックアウトへリンクする。別の設定がある場合は上書きせず停止する。適用後はFishを起動し直す。MacではFinder / Dock等のユーザー設定も適用する。ログインシェルとWindowsホストは変更しない。
 
+### Rectangle
+
+Mac のセットアップ時に [modules/apps/rectangle/defaults.json](modules/apps/rectangle/defaults.json) の各キーを Home Manager で適用する。Rectangle の公式インポート用 JSON とは形式が異なる。起動中の場合は適用後に Rectangle を再起動する。
+
+アプリで変更した設定を次回も使うには、Rectangle を終了し、リポジトリのルートで以下を実行する。バージョンや通知履歴なども含まれるため、差分を確認してからコミットする。
+
+```sh
+defaults export com.knollsoft.Rectangle - | plutil -convert json -o - - | python3 -m json.tool --sort-keys > home-manager/modules/apps/rectangle/defaults.json
+git diff -- home-manager/modules/apps/rectangle/defaults.json
+```
+
 ### 既存のHomebrewを移行する場合
 
 通常は`autoMigrate = false`。通常のHomebrewが既にある場合はシステムの切り替え前に停止する。移行するとHomebrew本体がNix管理のものに置き換わる。

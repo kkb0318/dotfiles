@@ -1,5 +1,9 @@
 { pkgs, ... }:
 {
+  imports = [
+    ../apps/rectangle
+  ];
+
   assertions = [{
     assertion = pkgs.stdenv.hostPlatform.isDarwin;
     message = "The darwin module requires a macOS system.";
