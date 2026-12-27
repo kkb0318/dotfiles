@@ -5,7 +5,7 @@
     enable = true;
     user = username;
     mutableTaps = true;
-    autoMigrate = false;
+    autoMigrate = true;
   };
 
   homebrew = {

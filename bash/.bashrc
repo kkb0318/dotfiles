@@ -11,7 +11,6 @@ export CURLBIN="/usr/local/opt/curl/bin"
 PATH=${HOMEBREW_ARM_BIN}:${HOMEBREW_X86_64_BIN}:${HOMEBREW_LINUX_BIN}:${LOCALBIN}:/usr/bin:/bin:/opt/local/sbin:${PATH}
 PATH=${CURLBIN}:${PATH}
 
-. "$HOME/.cargo/env"
 
 . "$HOME/.local/share/../bin/env"
 

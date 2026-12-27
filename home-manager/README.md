@@ -4,7 +4,11 @@ MacとWSL内の開発環境を管理する。パッケージはNixとHomebrew、
 
 ## セットアップ
 
+Macでは通常の適用と `--packages-only` で、対象ユーザーのログインシェルを `/run/current-system/sw/bin/fish` に設定する。変更時は sudo を使う。適用後は新しいターミナルを開く。`--build-only` では変更しない。nix-darwin を削除する前に `chsh -s /bin/zsh` で戻す。
+
 Nixをインストールし、`nix-command flakes`を有効にする。リポジトリを取得したら、`hosts/`のユーザー名・ホームディレクトリと、`flake.nix`のCPUアーキテクチャを環境に合わせる。
+
+Macでは適用前に `id -u` と `id -g` を実行し、`darwin/<構成名>.nix` の `uid` と `gid` を既存アカウントに合わせる。nix-darwin は UID が異なる既存ユーザーの更新をスキップし、UID が一致するとシェルと主グループを設定する。既存の `/etc/shells` が競合する場合は、内容を確認して必要なシェルを `environment.shells` に追加し、nix-darwin の案内に従って元ファイルを退避する。
 
 ```sh
 # ビルド確認
@@ -21,7 +25,7 @@ bash scripts/setup-nix.sh env1-mac
 | `env3-wsl` | WSL / x86_64 Linux |
 | `env4-wsl` | WSL / x86_64 Linux |
 
-`config-links.json`に従い設定をチェックアウトへリンクする。別の設定がある場合は上書きせず停止する。適用後はFishを起動し直す。MacではFinder / Dock等のユーザー設定も適用する。ログインシェルとWindowsホストは変更しない。
+`config-links.json`に従い設定をチェックアウトへリンクする。別の設定がある場合は上書きせず停止する。適用後はFishを起動し直す。MacではFinder / Dock等のユーザー設定も適用する。WSLのログインシェルとWindowsホストは変更しない。
 
 ### Rectangle
 

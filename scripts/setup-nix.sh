@@ -11,7 +11,16 @@ case "$host" in env1-mac|env2-mac|env3-wsl|env4-wsl) ;; *) usage >&2; exit 2 ;; 
 mode=${2:-}
 case "$mode" in ''|--build-only|--packages-only) ;; *) usage >&2; exit 2 ;; esac
 [[ $# -le 2 ]] || { usage >&2; exit 2; }
-command -v nix >/dev/null || { echo "Install Nix with flakes enabled first." >&2; exit 1; }
+# Non-login shells may skip the system Nix profile.
+if ! command -v nix >/dev/null; then
+    for bin in /run/current-system/sw/bin /nix/var/nix/profiles/default/bin "$HOME/.nix-profile/bin"; do
+        if [[ -x "$bin/nix" ]]; then
+            export PATH="$bin:$PATH"
+            break
+        fi
+    done
+fi
+command -v nix >/dev/null || { echo "nix not found. Check PATH or install Nix with flakes enabled." >&2; exit 1; }
 # path: includes new module files even before they have been git-added.
 flake="path:$repo/home-manager"
 target="$flake#homeConfigurations.$host"

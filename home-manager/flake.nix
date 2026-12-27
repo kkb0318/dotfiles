@@ -58,12 +58,17 @@
             nix-homebrew.darwinModules.default
             ./darwin/homebrew.nix
             ./darwin/${profile}.nix
-            {
+            ({ pkgs, ... }: {
+              programs.fish.enable = true;
+              environment.shells = [ pkgs.fish ];
+              users.knownUsers = [ username ];
+              users.users.${username}.shell = pkgs.fish;
+
               nixpkgs.hostPlatform = "aarch64-darwin";
               system.stateVersion = 7;
               system.primaryUser = username;
               nix.settings.experimental-features = [ "nix-command" "flakes" ];
-            }
+            })
           ];
         };
 
